@@ -46,17 +46,17 @@ public static class InventoryPluginDescriptorProvider
                     Tags = ["inventory"],
                     AdminUi = new AdminUiContributionDefinitionData()
                     {
-                        Domain = "Inventory",
+                        Domains = ["home"],
                         AccessZoneId = AdminUiAccessZoneId,
                         RequiredAccessLevel = AccessLevel.Read,
                         Pages =
                         [
-                            Page("Inventory", "Overview", "/inventory/overview", "Overview", "Vue d'ensemble"),
-                            Page("Stock", "Products", "/inventory/stock/products", "Products", "Produits"),
-                            Page("Stock", "LowStock", "/inventory/stock/low", "Low stock and expiring", "Stock bas et peremptions"),
-                            Page("Possessions", "Assets", "/inventory/possessions/assets", "Assets and equipment", "Biens et equipements"),
-                            Page("Organisation", "Containers", "/inventory/organisation/containers", "Storage locations", "Rangements"),
-                            Page("Organisation", "Categories", "/inventory/organisation/categories", "Categories", "Categories"),
+                            Page("Inventory", "Overview", "/overview", "Overview", "Vue d'ensemble"),
+                            Page("Stock", "Products", "/stock/products", "Products", "Produits"),
+                            Page("Stock", "LowStock", "/stock/low", "Low stock and expiring", "Stock bas et peremptions"),
+                            Page("Possessions", "Assets", "/possessions/assets", "Assets and equipment", "Biens et equipements"),
+                            Page("Organisation", "Containers", "/organisation/containers", "Storage locations", "Rangements"),
+                            Page("Organisation", "Categories", "/organisation/categories", "Categories", "Categories"),
                         ]
                     }
                 }
