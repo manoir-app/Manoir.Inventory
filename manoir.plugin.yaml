@@ -41,43 +41,44 @@ catalog:
       tags:
         - inventory
       adminUi:
-        domain: Inventory
+        domains:
+          - home
         accessZoneId: inventory.admin-ui
         requiredAccessLevel: Read
         pages:
           - category: Inventory
             name: Overview
-            relativePath: /inventory/overview
+            relativePath: /overview
             labels:
               en: Overview
               fr-FR: Vue d'ensemble
           - category: Stock
             name: Products
-            relativePath: /inventory/stock/products
+            relativePath: /stock/products
             labels:
               en: Products
               fr-FR: Produits
           - category: Stock
             name: LowStock
-            relativePath: /inventory/stock/low
+            relativePath: /stock/low
             labels:
               en: Low stock and expiring
               fr-FR: Stock bas et peremptions
           - category: Possessions
             name: Assets
-            relativePath: /inventory/possessions/assets
+            relativePath: /possessions/assets
             labels:
               en: Assets and equipment
               fr-FR: Biens et equipements
           - category: Organisation
             name: Containers
-            relativePath: /inventory/organisation/containers
+            relativePath: /organisation/containers
             labels:
               en: Storage locations
               fr-FR: Rangements
           - category: Organisation
             name: Categories
-            relativePath: /inventory/organisation/categories
+            relativePath: /organisation/categories
             labels:
               en: Categories
               fr-FR: Categories
