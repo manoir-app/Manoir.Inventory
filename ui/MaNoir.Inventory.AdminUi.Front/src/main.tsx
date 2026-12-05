@@ -5,10 +5,13 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import {
   Card,
   DefaultAdminShell,
+  DomainSwitcher,
   InlineTabs,
   PageHeader,
+  SettingsDomainButton,
   SidebarNav,
   StatusPill,
+  useAdminNavigationDomains,
 } from '@manoir-app/core-admin-ui-kit';
 import { checkInventoryHealth, getInventoryCounts, type InventoryCounts } from './api';
 import { getRouterBasePath } from './runtimeConfig';
@@ -16,6 +19,9 @@ import { Icon, MoonIcon, SunIcon, type IconKind } from './icons';
 import { useShellPreferences } from './shellPreferences';
 import '@manoir-app/core-admin-ui-kit/styles.css';
 import './app.css';
+
+// The application domain these pages are declared in (InventoryPluginDescriptorProvider).
+const INVENTORY_DOMAIN_ID = 'home';
 
 type PageId = 'overview' | 'products' | 'lowStock' | 'assets' | 'containers' | 'categories';
 
@@ -106,6 +112,8 @@ function RoutedApp() {
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, setTheme, sidebarCollapsed, setSidebarCollapsed } = useShellPreferences();
+  // The same domains and settings gear as the Core Admin UI, loaded from the Core with the shared session.
+  const { domains } = useAdminNavigationDomains();
 
   const navigateInternally = (path: string) => (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault();
@@ -158,8 +166,10 @@ function RoutedApp() {
       )}
       sidebarNavigation={<SidebarNav aria-label="Navigation principale" className="inv-sidebar-nav" collapsed={sidebarCollapsed} sections={sidebarSections} />}
       sidebarToggleLabel="Réduire ou agrandir le menu"
+      topBarActions={<SettingsDomainButton domains={domains} />}
       topBarBrand="MaNoir"
       topBarLogo="M"
+      topBarNavigation={<DomainSwitcher activeDomainId={INVENTORY_DOMAIN_ID} domains={domains} />}
       userLabel="Administrateur"
       userValue="Michael"
     >
