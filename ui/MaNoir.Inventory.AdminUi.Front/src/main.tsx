@@ -7,12 +7,14 @@ import {
   DefaultAdminShell,
   InlineTabs,
   PageHeader,
+  ShellHeader,
   SidebarNav,
   StatusPill,
 } from '@manoir-app/core-admin-ui-kit';
 import { checkInventoryHealth, getInventoryCounts, type InventoryCounts } from './api';
+import { findActiveDomainId, getSettingsHref, isSettingsDomain, useCoreDomains } from './coreNavigation';
 import { getRouterBasePath } from './runtimeConfig';
-import { Icon, MoonIcon, SunIcon, type IconKind } from './icons';
+import { GearIcon, Icon, MoonIcon, SunIcon, type IconKind } from './icons';
 import { useShellPreferences } from './shellPreferences';
 import '@manoir-app/core-admin-ui-kit/styles.css';
 import './app.css';
@@ -109,6 +111,19 @@ function RoutedApp() {
 
   const { basename } = useContext(UNSAFE_NavigationContext);
 
+  // Same domain header as the Platform: the other domains are plain links (they live in other front-ends).
+  const coreDomains = useCoreDomains();
+  const activeDomainId = findActiveDomainId(coreDomains);
+  const settingsHref = getSettingsHref(coreDomains);
+  const domainItems = coreDomains
+    .filter((domain) => !isSettingsDomain(domain) && domain.href)
+    .map((domain) => ({
+      id: domain.id,
+      label: domain.label,
+      href: domain.href ?? undefined,
+      active: domain.id === activeDomainId,
+    }));
+
   // Link targets must carry the router basename (the module's public prefix), or following them leaves the module.
   const toHref = (path: string) => (basename === '/' ? path : `${basename.replace(/\/+$/, '')}${path}`);
 
@@ -163,8 +178,14 @@ function RoutedApp() {
       )}
       sidebarNavigation={<SidebarNav aria-label="Navigation principale" className="inv-sidebar-nav" collapsed={sidebarCollapsed} sections={sidebarSections} />}
       sidebarToggleLabel="Réduire ou agrandir le menu"
+      topBarActions={(
+        <a aria-label="Réglages" className="inv-icon-action" href={settingsHref} title="Réglages">
+          <GearIcon />
+        </a>
+      )}
       topBarBrand="MaNoir"
       topBarLogo="M"
+      topBarNavigation={domainItems.length > 0 ? <ShellHeader aria-label="Domaines" className="inv-domain-header" items={domainItems} /> : undefined}
       userLabel="Administrateur"
       userValue="Michael"
     >

@@ -109,3 +109,13 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.inv-domain-header {
+  border-bottom: 0;
+  padding: 0;
+  width: auto;
+}
+
+a.inv-icon-action {
+  text-decoration: none;
+}
