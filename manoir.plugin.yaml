@@ -28,14 +28,15 @@ catalog:
         en: Access to the Inventory administration pages.
         fr-FR: Acces aux pages d'administration de l'inventaire.
   contributions:
+    # Possessions and storage belong to the home ("Maison").
     - id: inventory.admin.pages
       kind: AdminUiPage
       label:
         en: Inventory
         fr-FR: Inventaire
       description:
-        en: Inventory administration pages.
-        fr-FR: Pages d'administration de l'inventaire.
+        en: Inventory administration pages - possessions and storage.
+        fr-FR: Pages d'administration de l'inventaire - biens et rangements.
       canCreateInstances: false
       canInstallMultipleTimes: false
       tags:
@@ -52,18 +53,6 @@ catalog:
             labels:
               en: Overview
               fr-FR: Vue d'ensemble
-          - category: Stock
-            name: Products
-            relativePath: /stock/products
-            labels:
-              en: Products
-              fr-FR: Produits
-          - category: Stock
-            name: LowStock
-            relativePath: /stock/low
-            labels:
-              en: Low stock and expiring
-              fr-FR: Stock bas et peremptions
           - category: Possessions
             name: Assets
             relativePath: /possessions/assets
@@ -82,6 +71,37 @@ catalog:
             labels:
               en: Categories
               fr-FR: Categories
+    # The stock of consumables is used in the kitchen ("Cuisine").
+    - id: inventory.stock.pages
+      kind: AdminUiPage
+      label:
+        en: Stock
+        fr-FR: Stock
+      description:
+        en: Stock of consumables - products, low stock and expiring.
+        fr-FR: Stock des consommables - produits, stock bas et peremptions.
+      canCreateInstances: false
+      canInstallMultipleTimes: false
+      tags:
+        - inventory
+      adminUi:
+        domains:
+          - kitchen
+        accessZoneId: inventory.admin-ui
+        requiredAccessLevel: Read
+        pages:
+          - category: Stock
+            name: Products
+            relativePath: /stock/products
+            labels:
+              en: Products
+              fr-FR: Produits
+          - category: Stock
+            name: LowStock
+            relativePath: /stock/low
+            labels:
+              en: Low stock and expiring
+              fr-FR: Stock bas et peremptions
 
 deployment:
   group: inventory
