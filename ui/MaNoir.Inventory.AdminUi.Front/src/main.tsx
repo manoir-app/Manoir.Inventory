@@ -11,6 +11,8 @@ import {
   SettingsDomainButton,
   SidebarNav,
   StatusPill,
+  buildDomainSectionNavigation,
+  useAdminNavigationDomain,
   useAdminNavigationDomains,
 } from '@manoir-app/core-admin-ui-kit';
 import { checkInventoryHealth, getInventoryCounts, type InventoryCounts } from './api';
@@ -24,6 +26,8 @@ import './app.css';
 // the stock of consumables is used in the kitchen, possessions and storage belong to the home.
 type DomainId = 'home' | 'kitchen';
 const DEFAULT_DOMAIN_ID: DomainId = 'home';
+
+const sectionIcons: Record<string, IconKind> = { inventory: 'grid', stock: 'package', possessions: 'tag', organisation: 'layers' };
 
 type PageId = 'overview' | 'products' | 'lowStock' | 'assets' | 'containers' | 'categories';
 
@@ -128,22 +132,45 @@ function RoutedApp() {
     navigate(path);
   };
 
+  // The menu is the one of the domain, shared with the other modules; the local sections only stand in when the Core is unreachable.
+  const home = useAdminNavigationDomain('home');
+  const kitchen = useAdminNavigationDomain('kitchen');
+  const fullPath = toHref(location.pathname);
+  const inKitchen = kitchen.sections.some((section) => section.pages.some((page) => page.href === fullPath));
+  const domainNavigation = buildDomainSectionNavigation(inKitchen ? kitchen.sections : home.sections, {
+    currentPath: fullPath,
+    modulePathPrefix: basename === '/' ? '' : basename,
+    navigate,
+    iconFor: (section) => <Icon kind={sectionIcons[section.id] ?? 'layers'} />,
+  });
+  const useDomainMenu = domainNavigation.entries.length > 0;
+
   const activeSection = sections.find((section) => section.pages.some((id) => pages[id].path === location.pathname));
-  const activeDomainId = activeSection?.domain ?? DEFAULT_DOMAIN_ID;
+  const activeDomainId: DomainId = useDomainMenu ? (inKitchen ? 'kitchen' : 'home') : activeSection?.domain ?? DEFAULT_DOMAIN_ID;
   const sidebarSections = [{
     id: 'sections',
-    items: sections.filter((section) => section.domain === activeDomainId).map((section) => {
-      const firstPath = pages[section.pages[0]].path;
-      return {
-        id: section.id,
-        label: section.title,
-        icon: <Icon kind={section.icon} />,
-        active: section.id === activeSection?.id,
-        href: toHref(firstPath),
-        onClick: navigateInternally(firstPath),
-      };
-    }),
+    items: useDomainMenu
+      ? domainNavigation.entries
+      : sections.filter((section) => section.domain === activeDomainId).map((section) => {
+          const firstPath = pages[section.pages[0]].path;
+          return {
+            id: section.id,
+            label: section.title,
+            icon: <Icon kind={section.icon} />,
+            active: section.id === activeSection?.id,
+            href: toHref(firstPath),
+            onClick: navigateInternally(firstPath),
+          };
+        }),
   }];
+  const tabs = useDomainMenu
+    ? domainNavigation.tabs.map((tab) => ({ id: tab.id, label: tab.label, href: tab.href, onSelect: tab.onClick }))
+    : (activeSection?.pages.length ?? 0) > 1
+      ? activeSection!.pages.map((id) => ({ id, label: pages[id].title, href: toHref(pages[id].path), onSelect: navigateInternally(pages[id].path) }))
+      : [];
+  const activeTabId = useDomainMenu
+    ? domainNavigation.tabs.find((tab) => tab.active)?.id ?? ''
+    : activeSection?.pages.find((id) => pages[id].path === location.pathname) ?? '';
 
   return (
     <DefaultAdminShell
@@ -182,18 +209,13 @@ function RoutedApp() {
       userLabel="Administrateur"
       userValue="Michael"
     >
-      {activeSection && activeSection.pages.length > 1 ? (
+      {tabs.length > 1 ? (
         <div className="inv-section-tabs">
           <InlineTabs
-            aria-label={activeSection.title}
-            items={activeSection.pages.map((id) => ({
-              id,
-              label: pages[id].title,
-              href: toHref(pages[id].path),
-              onSelect: navigateInternally(pages[id].path),
-            }))}
+            aria-label="Sections"
+            items={tabs}
             onValueChange={() => {}}
-            value={activeSection.pages.find((id) => pages[id].path === location.pathname) ?? ''}
+            value={activeTabId}
             variant="pill"
           />
         </div>
