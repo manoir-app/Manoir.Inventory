@@ -20,8 +20,10 @@ import { useShellPreferences } from './shellPreferences';
 import '@manoir-app/core-admin-ui-kit/styles.css';
 import './app.css';
 
-// The application domain these pages are declared in (InventoryPluginDescriptorProvider).
-const INVENTORY_DOMAIN_ID = 'home';
+// The application domains these pages are declared in (InventoryPluginDescriptorProvider):
+// the stock of consumables is used in the kitchen, possessions and storage belong to the home.
+type DomainId = 'home' | 'kitchen';
+const DEFAULT_DOMAIN_ID: DomainId = 'home';
 
 type PageId = 'overview' | 'products' | 'lowStock' | 'assets' | 'containers' | 'categories';
 
@@ -37,11 +39,12 @@ const pages: Record<PageId, { path: string; title: string; description: string }
 };
 
 // One rail entry per section; the pages of the active section become pill tabs above the content.
-const sections: { id: string; title: string; icon: IconKind; pages: PageId[] }[] = [
-  { id: 'inventory', title: 'Inventaire', icon: 'grid', pages: ['overview'] },
-  { id: 'stock', title: 'Stock', icon: 'package', pages: ['products', 'lowStock'] },
-  { id: 'possessions', title: 'Possessions', icon: 'tag', pages: ['assets'] },
-  { id: 'organisation', title: 'Organisation', icon: 'layers', pages: ['containers', 'categories'] },
+// The rail only lists the sections of the active domain.
+const sections: { id: string; title: string; icon: IconKind; domain: DomainId; pages: PageId[] }[] = [
+  { id: 'inventory', title: 'Inventaire', icon: 'grid', domain: 'home', pages: ['overview'] },
+  { id: 'stock', title: 'Stock', icon: 'package', domain: 'kitchen', pages: ['products', 'lowStock'] },
+  { id: 'possessions', title: 'Possessions', icon: 'tag', domain: 'home', pages: ['assets'] },
+  { id: 'organisation', title: 'Organisation', icon: 'layers', domain: 'home', pages: ['containers', 'categories'] },
 ];
 
 function SummaryCard({ detail, label, value }: { detail: string; label: string; value: string }) {
@@ -126,9 +129,10 @@ function RoutedApp() {
   };
 
   const activeSection = sections.find((section) => section.pages.some((id) => pages[id].path === location.pathname));
+  const activeDomainId = activeSection?.domain ?? DEFAULT_DOMAIN_ID;
   const sidebarSections = [{
     id: 'sections',
-    items: sections.map((section) => {
+    items: sections.filter((section) => section.domain === activeDomainId).map((section) => {
       const firstPath = pages[section.pages[0]].path;
       return {
         id: section.id,
@@ -174,7 +178,7 @@ function RoutedApp() {
       topBarActions={<SettingsDomainButton domains={domains} />}
       topBarBrand="MaNoir"
       topBarLogo="M"
-      topBarNavigation={<DomainSwitcher activeDomainId={INVENTORY_DOMAIN_ID} domains={domains} />}
+      topBarNavigation={<DomainSwitcher activeDomainId={activeDomainId} domains={domains} />}
       userLabel="Administrateur"
       userValue="Michael"
     >
