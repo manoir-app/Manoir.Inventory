@@ -11,6 +11,8 @@ import {
   SettingsDomainButton,
   SidebarNav,
   StatusPill,
+  buildDomainSectionNavigation,
+  useAdminNavigationDomain,
   useAdminNavigationDomains,
 } from '@manoir-app/core-admin-ui-kit';
 import { checkInventoryHealth, getInventoryCounts, type InventoryCounts } from './api';
@@ -111,6 +113,20 @@ function PlaceholderPage({ page }: { page: (typeof pages)[PageId] }) {
   );
 }
 
+// Icon of a section published by the Core (the sections of other modules come with it).
+function iconForSection(sectionId: string): IconKind {
+  const id = sectionId.toLowerCase();
+  if (id.includes('stock')) {
+    return 'package';
+  }
+
+  if (id.includes('possession')) {
+    return 'tag';
+  }
+
+  return id.includes('organi') ? 'layers' : 'grid';
+}
+
 function RoutedApp() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -130,7 +146,17 @@ function RoutedApp() {
 
   const activeSection = sections.find((section) => section.pages.some((id) => pages[id].path === location.pathname));
   const activeDomainId = activeSection?.domain ?? DEFAULT_DOMAIN_ID;
-  const sidebarSections = [{
+  // The menu of the domain comes from the Core, so it also lists the pages of the other modules of the domain
+  // (Home Automation under "Maison", for example). The local sections are the fallback when the Core cannot be reached.
+  const { sections: domainSections, state: domainState } = useAdminNavigationDomain(activeDomainId);
+  const domainMenu = buildDomainSectionNavigation(domainSections, {
+    currentPath: toHref(location.pathname),
+    modulePathPrefix: basename,
+    navigate,
+    iconFor: (section) => <Icon kind={iconForSection(section.id)} />,
+  });
+  const useCoreMenu = domainState === 'ready' && domainMenu.entries.length > 0;
+  const localSidebarSections = [{
     id: 'sections',
     items: sections.filter((section) => section.domain === activeDomainId).map((section) => {
       const firstPath = pages[section.pages[0]].path;
@@ -144,6 +170,16 @@ function RoutedApp() {
       };
     }),
   }];
+
+  const sidebarSections = useCoreMenu ? [{ id: 'sections', items: domainMenu.entries }] : localSidebarSections;
+  const tabs = useCoreMenu
+    ? domainMenu.tabs.map((tab) => ({ id: tab.id, label: tab.label, href: tab.href, onSelect: tab.onClick ?? (() => undefined) }))
+    : activeSection && activeSection.pages.length > 1
+      ? activeSection.pages.map((id) => ({ id, label: pages[id].title, href: toHref(pages[id].path), onSelect: navigateInternally(pages[id].path) }))
+      : [];
+  const activeTabId = useCoreMenu
+    ? domainMenu.tabs.find((tab) => tab.active)?.id ?? ''
+    : activeSection?.pages.find((id) => pages[id].path === location.pathname) ?? '';
 
   return (
     <DefaultAdminShell
@@ -182,18 +218,13 @@ function RoutedApp() {
       userLabel="Administrateur"
       userValue="Michael"
     >
-      {activeSection && activeSection.pages.length > 1 ? (
+      {tabs.length > 0 ? (
         <div className="inv-section-tabs">
           <InlineTabs
-            aria-label={activeSection.title}
-            items={activeSection.pages.map((id) => ({
-              id,
-              label: pages[id].title,
-              href: toHref(pages[id].path),
-              onSelect: navigateInternally(pages[id].path),
-            }))}
+            aria-label={activeSection?.title ?? 'Pages'}
+            items={tabs}
             onValueChange={() => {}}
-            value={activeSection.pages.find((id) => pages[id].path === location.pathname) ?? ''}
+            value={activeTabId}
             variant="pill"
           />
         </div>
