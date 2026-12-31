@@ -17,6 +17,7 @@ const apiBaseUrl = (
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
+    credentials: 'same-origin',
     headers: { Accept: 'application/json' },
     signal,
   });

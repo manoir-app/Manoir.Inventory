@@ -10,10 +10,12 @@ public static class Program
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
         builder.AddMaNoirAdminUiHosting();
+        builder.AddMaNoirDomainAuthentication();
         InventoryApiModule.ConfigureBuilder(builder);
 
         WebApplication app = builder.Build();
         app.UseMaNoirAdminUiHosting();
+        app.UseMaNoirDomainAuthentication();
         InventoryApiModule.ConfigureApplication(app);
 
         app.Run();

@@ -24,6 +24,6 @@ public static class InventoryApiModule
             .GetAwaiter()
             .GetResult();
 
-        app.MapControllers();
+        app.MapControllers().RequireAuthorization();
     }
 }
